@@ -46,6 +46,16 @@ class User extends Authenticatable
         ];
     }
 
+    public function punyaAkses(?string $modul): bool
+    {
+        if ($modul === null || $this->role !== 'kader') {
+            return true;
+        }
+
+        return $this->hak_akses === null
+            || in_array($modul, $this->hak_akses, true);
+    }
+
     public function posyandu(): BelongsTo
     {
         return $this->belongsTo(Posyandu::class);
@@ -54,5 +64,20 @@ class User extends Authenticatable
     public function ibuWali(): BelongsTo
     {
         return $this->belongsTo(IbuWali::class);
+    }
+
+    public function kelasIds()
+    {
+        if ($this->role !== 'ibu' || !$this->ibuWali) {
+            return collect();
+        }
+
+        return $this->ibuWali
+            ->balita()
+            ->where('aktif', true)
+            ->whereNotNull('kelas_id')
+            ->pluck('kelas_id')
+            ->unique()
+            ->values();
     }
 }

@@ -27,4 +27,9 @@ class Posyandu extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    public function kelas(): HasMany
+    {
+        return $this->hasMany(Kelas::class);
+    }
 }

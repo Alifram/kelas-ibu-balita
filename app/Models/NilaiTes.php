@@ -33,4 +33,18 @@ class NilaiTes extends Model
     {
         return $this->belongsTo(IbuWali::class);
     }
+
+    public function sesi(): BelongsTo
+    {
+        return $this->sesiKelas();
+    }
+
+    public function peningkatan(): ?float
+    {
+        if ($this->pretest === null || $this->posttest === null) {
+            return null;
+        }
+
+        return (float) $this->posttest - (float) $this->pretest;
+    }
 }
