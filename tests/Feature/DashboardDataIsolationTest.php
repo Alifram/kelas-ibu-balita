@@ -87,7 +87,7 @@ class DashboardDataIsolationTest extends TestCase
             'kelas_id' => $kelasA->id,
             'aktif' => true,
         ]);
-        
+
         Balita::create([
             'ibu_wali_id' => $ibuB->id,
             'nama' => 'Anak Mawar',
@@ -96,7 +96,7 @@ class DashboardDataIsolationTest extends TestCase
             'kelas_id' => $kelasB->id,
             'aktif' => true,
         ]);
-        
+
         Balita::create([
             'ibu_wali_id' => $ibuB->id,
             'nama' => 'Anak Kelas Silang',
