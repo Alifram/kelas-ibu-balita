@@ -4,13 +4,34 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
+
+    public const ROLE_LABEL = [
+        'admin' => 'Admin Puskesmas',
+        'kader' => 'Kader Posyandu',
+        'ibu' => 'Ibu / Wali',
+    ];
+
+    public const STATUS_LABEL = [
+        'aktif' => 'Aktif',
+        'menunggu' => 'Menunggu Aktivasi',
+        'nonaktif' => 'Tidak Aktif',
+    ];
+
+    public const HAK_AKSES = [
+        'data_peserta' => 'Data Ibu/Wali & Balita',
+        'kehadiran' => 'Kehadiran Peserta',
+        'nilai' => 'Input Pre-test & Post-test',
+        'tumbuh_kembang' => 'Input Tumbuh Kembang',
+        'laporan' => 'Laporan Kelas',
+    ];
 
     protected $fillable = [
         'name',
@@ -31,11 +52,6 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    public function kelasDiampu(): HasMany
-    {
-        return $this->hasMany(Kelas::class, 'kader_id');
-    }
-
     protected function casts(): array
     {
         return [
@@ -46,9 +62,43 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isKader(): bool
+    {
+        return $this->role === 'kader';
+    }
+
+    public function isIbu(): bool
+    {
+        return $this->role === 'ibu';
+    }
+
+    public function roleLabel(): string
+    {
+        return self::ROLE_LABEL[$this->role] ?? $this->role;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABEL[$this->status] ?? $this->status;
+    }
+
+    public function inisial(): string
+    {
+        return Str::of($this->name)
+            ->explode(' ')
+            ->take(2)
+            ->map(fn ($kata) => Str::upper(Str::substr($kata, 0, 1)))
+            ->implode('');
+    }
+
     public function punyaAkses(?string $modul): bool
     {
-        if ($modul === null || $this->role !== 'kader') {
+        if ($modul === null || !$this->isKader()) {
             return true;
         }
 
@@ -66,9 +116,14 @@ class User extends Authenticatable
         return $this->belongsTo(IbuWali::class);
     }
 
+    public function kelasDiampu(): HasMany
+    {
+        return $this->hasMany(Kelas::class, 'kader_id');
+    }
+
     public function kelasIds()
     {
-        if ($this->role !== 'ibu' || !$this->ibuWali) {
+        if (!$this->isIbu() || !$this->ibuWali) {
             return collect();
         }
 
