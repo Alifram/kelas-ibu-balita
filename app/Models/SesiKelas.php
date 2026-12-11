@@ -57,4 +57,33 @@ class SesiKelas extends Model
     {
         return $this->hasOne(LaporanKelas::class);
     }
+
+    public function laporan(): HasOne
+    {
+        return $this->laporanKelas();
+    }
+
+    public function jam(): string
+    {
+        $mulai = $this->jam_mulai
+            ? substr($this->jam_mulai, 0, 5)
+            : '--:--';
+
+        $selesai = $this->jam_selesai
+            ? substr($this->jam_selesai, 0, 5)
+            : '--:--';
+
+        return $mulai . ' - ' . $selesai;
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'terjadwal' => 'Terjadwal',
+            'berlangsung' => 'Berlangsung',
+            'selesai' => 'Selesai',
+            'dibatalkan' => 'Dibatalkan',
+            default => 'Tidak diketahui',
+        };
+    }
 }
