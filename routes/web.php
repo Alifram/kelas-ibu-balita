@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\PosyanduController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -30,6 +31,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])
             ->middleware('role:admin')
             ->name('admin.dashboard');
+
+        Route::middleware('role:admin')
+            ->prefix('admin')
+            ->name('admin.')
+            ->group(function () {
+                Route::resource('posyandu', PosyanduController::class);
+            });
 
         Route::get('/kader/dashboard', [DashboardController::class, 'index'])
             ->middleware('role:kader')
