@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Kelas extends Model
 {
@@ -57,7 +58,31 @@ class Kelas extends Model
 
     public function sesiKelas(): HasMany
     {
-        return $this->hasMany(SesiKelas::class);
+        return $this->hasMany(SesiKelas::class)
+            ->orderBy('tanggal')
+            ->orderBy('jam_mulai');
+    }
+
+    /**
+     * Alias relasi sesi untuk kompatibilitas
+     * dengan pola pemanggilan project lama.
+     */
+    public function sesi(): HasMany
+    {
+        return $this->sesiKelas();
+    }
+
+    public function sesiBerikutnya(): HasOne
+    {
+        return $this->hasOne(SesiKelas::class)
+            ->where('status', 'terjadwal')
+            ->orderBy('tanggal')
+            ->orderBy('jam_mulai');
+    }
+
+    public function pengumuman(): HasMany
+    {
+        return $this->hasMany(Pengumuman::class);
     }
 
     public function materi(): BelongsToMany
@@ -74,5 +99,16 @@ class Kelas extends Model
     {
         return self::KELOMPOK_USIA[$this->kelompok_usia]
             ?? $this->kelompok_usia;
+    }
+
+    /**
+     * Kelas hanya boleh dihapus jika belum mempunyai
+     * sesi, data Balita, dan pengumuman.
+     */
+    public function bolehDihapus(): bool
+    {
+        return !$this->sesiKelas()->exists()
+            && !$this->balita()->exists()
+            && !$this->pengumuman()->exists();
     }
 }
