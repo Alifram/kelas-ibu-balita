@@ -21,6 +21,12 @@ class Kelas extends Model
         'status',
     ];
 
+    public const KELOMPOK_USIA = [
+        '0-12' => 'Usia 0–12 bulan',
+        '12-24' => 'Usia 12–24 bulan',
+        '24-60' => 'Usia 24–60 bulan',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -43,6 +49,12 @@ class Kelas extends Model
         return $this->hasMany(Balita::class);
     }
 
+    public function peserta(): HasMany
+    {
+        return $this->hasMany(Balita::class)
+            ->where('aktif', true);
+    }
+
     public function sesiKelas(): HasMany
     {
         return $this->hasMany(SesiKelas::class);
@@ -56,5 +68,11 @@ class Kelas extends Model
             'kelas_id',
             'materi_id'
         );
+    }
+
+    public function kelompokUsiaLabel(): string
+    {
+        return self::KELOMPOK_USIA[$this->kelompok_usia]
+            ?? $this->kelompok_usia;
     }
 }

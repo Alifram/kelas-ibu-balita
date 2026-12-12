@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\AkunController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Kader\IbuWaliController;
+use App\Http\Controllers\Kader\BalitaController;
 
 Route::redirect('/', '/login');
 
@@ -50,6 +51,8 @@ Route::middleware('auth')->group(function () {
                     ->name('dashboard');
 
                 Route::resource('ibu', IbuWaliController::class);
+                Route::resource('balita', BalitaController::class)
+                    ->parameters(['balita' => 'balita']);
             });
 
         Route::get('/ibu/dashboard', [DashboardController::class, 'index'])
