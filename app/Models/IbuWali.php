@@ -40,7 +40,7 @@ class IbuWali extends Model
 
     public function user(): HasOne
     {
-        return $this->hasOne(User::class);
+        return $this->hasOne(User::class, 'ibu_wali_id');
     }
 
     public function balita(): HasMany

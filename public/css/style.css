@@ -271,3 +271,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--sky); borde
     .auth-left { padding: 20px; }
     .auth-left .instansi { position: static; margin-top: 20px; }
 }
+
+.divider {
+    border-top: 1px solid var(--line);
+    margin: 20px 0;
+}

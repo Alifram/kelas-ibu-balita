@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\AkunController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Kader\IbuWaliController;
 
 Route::redirect('/', '/login');
 
@@ -41,9 +42,15 @@ Route::middleware('auth')->group(function () {
                 Route::resource('akun', AkunController::class);
             });
 
-        Route::get('/kader/dashboard', [DashboardController::class, 'index'])
-            ->middleware('role:kader')
-            ->name('kader.dashboard');
+        Route::middleware('role:kader')
+            ->prefix('kader')
+            ->name('kader.')
+            ->group(function () {
+                Route::get('/dashboard', [DashboardController::class, 'index'])
+                    ->name('dashboard');
+
+                Route::resource('ibu', IbuWaliController::class);
+            });
 
         Route::get('/ibu/dashboard', [DashboardController::class, 'index'])
             ->middleware('role:ibu')
