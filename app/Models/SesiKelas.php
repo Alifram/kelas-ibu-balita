@@ -23,6 +23,13 @@ class SesiKelas extends Model
         'selesai_at',
     ];
 
+    public const STATUS_LABEL = [
+        'terjadwal' => 'Terjadwal',
+        'berlangsung' => 'Berlangsung',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -78,12 +85,28 @@ class SesiKelas extends Model
 
     public function statusLabel(): string
     {
+        return self::STATUS_LABEL[$this->status]
+            ?? 'Tidak diketahui';
+    }
+
+    public function badgeClass(): string
+    {
         return match ($this->status) {
-            'terjadwal' => 'Terjadwal',
-            'berlangsung' => 'Berlangsung',
-            'selesai' => 'Selesai',
-            'dibatalkan' => 'Dibatalkan',
-            default => 'Tidak diketahui',
+            'berlangsung' => 'badge-solid',
+            'selesai' => 'badge-muted',
+            'dibatalkan' => 'badge-danger',
+            default => '',
         };
+    }
+
+    public function label(): string
+    {
+        $tanggal = $this->tanggal
+            ? $this->tanggal->format('d-m-Y')
+            : '-';
+
+        return 'Sesi ' . $this->pertemuan_ke
+            . ' • ' . $tanggal
+            . ' • ' . $this->jam();
     }
 }

@@ -5,9 +5,11 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\AkunController;
+use App\Http\Controllers\Admin\KelasController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Kader\IbuWaliController;
 use App\Http\Controllers\Kader\BalitaController;
+use App\Http\Controllers\Kader\KelasController as KaderKelasController;
 
 Route::redirect('/', '/login');
 
@@ -41,6 +43,8 @@ Route::middleware('auth')->group(function () {
             ->group(function () {
                 Route::resource('posyandu', PosyanduController::class);
                 Route::resource('akun', AkunController::class);
+                Route::resource('kelas', KelasController::class)
+                    ->parameters(['kelas' => 'kelas']);
             });
 
         Route::middleware('role:kader')
@@ -53,6 +57,12 @@ Route::middleware('auth')->group(function () {
                 Route::resource('ibu', IbuWaliController::class);
                 Route::resource('balita', BalitaController::class)
                     ->parameters(['balita' => 'balita']);
+
+                Route::get('/kelas', [KaderKelasController::class, 'index'])
+                    ->name('kelas.index');
+
+                Route::get('/kelas/{kelas}', [KaderKelasController::class, 'show'])
+                    ->name('kelas.show');
             });
 
         Route::get('/ibu/dashboard', [DashboardController::class, 'index'])

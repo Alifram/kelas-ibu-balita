@@ -19,4 +19,16 @@ class Pengumuman extends Model
     {
         return $this->belongsTo(Kelas::class);
     }
+
+    public static function kirim(
+        string $judul,
+        string $isi,
+        ?int $kelasId = null
+    ): self {
+        return static::create([
+            'judul' => $judul,
+            'isi' => $isi,
+            'kelas_id' => $kelasId,
+        ]);
+    }
 }
