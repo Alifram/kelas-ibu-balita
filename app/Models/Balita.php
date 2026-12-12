@@ -43,6 +43,11 @@ class Balita extends Model
         return $this->belongsTo(Kelas::class);
     }
 
+    public function kehadiran(): HasMany
+    {
+        return $this->hasMany(Kehadiran::class);
+    }
+
     public function pengukuran(): HasMany
     {
         return $this->hasMany(Pengukuran::class);
@@ -50,7 +55,8 @@ class Balita extends Model
 
     public function pengukuranTerakhir(): HasOne
     {
-        return $this->hasOne(Pengukuran::class)->latestOfMany('tanggal');
+        return $this->hasOne(Pengukuran::class)
+            ->latestOfMany('tanggal');
     }
 
     public function umurBulan(): int
@@ -62,10 +68,43 @@ class Balita extends Model
 
     public function jenisKelaminLabel(): string
     {
-        return match ($this->jenis_kelamin) {
-            'L' => 'Laki-laki',
-            'P' => 'Perempuan',
-            default => 'Tidak diketahui',
+        return $this->jenis_kelamin === 'L'
+            ? 'Laki-laki'
+            : 'Perempuan';
+    }
+
+    public static function kelompokUsiaDari(int $umurBulan): ?string
+    {
+        return match (true) {
+            $umurBulan < 12 => '0-12',
+            $umurBulan < 24 => '12-24',
+            $umurBulan <= 60 => '24-60',
+            default => null,
         };
+    }
+
+    public function kelompokUsia(): ?string
+    {
+        return self::kelompokUsiaDari($this->umurBulan());
+    }
+
+    public function cariKelasOtomatis(int $posyanduId): ?Kelas
+    {
+        $kelompokUsia = $this->kelompokUsia();
+
+        if ($kelompokUsia === null) {
+            return null;
+        }
+
+        return Kelas::query()
+            ->where('posyandu_id', $posyanduId)
+            ->where('status', 'aktif')
+            ->where('kelompok_usia', $kelompokUsia)
+            ->withCount('peserta')
+            ->get()
+            ->first(
+                fn (Kelas $kelas) =>
+                    $kelas->peserta_count < $kelas->kapasitas
+            );
     }
 }
