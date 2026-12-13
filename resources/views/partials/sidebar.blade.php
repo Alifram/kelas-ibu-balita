@@ -12,6 +12,7 @@
             ['Tumbuh Kembang', 'admin.tumbuh-kembang.index', null],
             ['Laporan Program', 'admin.laporan.index', null],
             ['Akun & Hak Akses', 'admin.akun.index', null],
+            ['Pengumuman', 'admin.pengumuman.index', null],
         ],
 
         'kader' => [
@@ -26,6 +27,7 @@
             ['Materi Edukasi', 'kader.materi.index', null],
             ['Laporan Kelas', 'kader.laporan.index', 'laporan'],
             ['Profil Kader', 'profil.edit', null],
+            ['Pengumuman', 'kader.pengumuman.index', null],
         ],
 
         'ibu' => [
