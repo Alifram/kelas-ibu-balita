@@ -187,7 +187,7 @@
         @endif
     </div>
 
-    {{-- DAFTAR PESERTA --}}
+    @include('kader.sesi.partials.kehadiran')
     <div class="card">
         <div class="card-head">
             <div>
