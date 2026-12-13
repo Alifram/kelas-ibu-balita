@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pengukuran extends Model
 {
+    public const STATUS_BELUM_DINILAI = 'belum_dinilai';
+
+    public const STATUS_NORMAL = 'normal';
+
+    public const STATUS_BERISIKO = 'berisiko';
+
     protected $table = 'pengukuran';
 
     protected $fillable = [
@@ -41,5 +47,14 @@ class Pengukuran extends Model
     public function sesiKelas(): BelongsTo
     {
         return $this->belongsTo(SesiKelas::class);
+    }
+
+    public function statusRisikoLabel(): string
+    {
+        return match ($this->status_risiko) {
+            self::STATUS_NORMAL => 'Normal',
+            self::STATUS_BERISIKO => 'Berisiko',
+            default => 'Belum Dinilai',
+        };
     }
 }

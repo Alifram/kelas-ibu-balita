@@ -1,18 +1,20 @@
 <?php
 
 use App\Http\Controllers\Admin\SesiKelasController;
-use App\Http\Controllers\Kader\SesiController;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\PasswordController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Kader\SesiController;
+use App\Http\Controllers\Kader\PengukuranController;
 use App\Http\Controllers\Kader\KehadiranController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Kader\IbuWaliController;
 use App\Http\Controllers\Kader\BalitaController;
 use App\Http\Controllers\Kader\KelasController as KaderKelasController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\DashboardController;
+use Illuminate\Support\Facades\Route;
+
 
 Route::redirect('/', '/login');
 
@@ -86,6 +88,21 @@ Route::middleware('auth')->group(function () {
                         KehadiranController::class,
                         'store',
                     ])->name('sesi.kehadiran.store');
+
+                Route::get('/pengukuran', [
+                    PengukuranController::class,
+                    'index',
+                ])->name('pengukuran.index');
+
+                Route::get('/sesi/{sesi}/pengukuran', [
+                    PengukuranController::class,
+                    'create',
+                ])->name('sesi.pengukuran.create');
+
+                Route::post('/sesi/{sesi}/pengukuran', [
+                    PengukuranController::class,
+                    'store',
+                ])->name('sesi.pengukuran.store');
 
                 Route::post('/sesi/{sesi}/mulai', [SesiController::class, 'mulai'])
                     ->name('sesi.mulai');
