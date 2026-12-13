@@ -4,6 +4,7 @@
 @section('subtitle', $kelas->nama . ' - Posyandu ' . $kelas->posyandu->nama)
 
 @section('content')
+    {{-- INFORMASI KELAS --}}
     <div class="card">
         <div class="card-head">
             <div>
@@ -40,7 +41,7 @@
             <div>
                 <span>Status Kelas</span>
                 <strong>
-                    @if($kelas->status === 'aktif')
+                    @if ($kelas->status === 'aktif')
                         <span class="badge badge-solid">Aktif</span>
                     @else
                         <span class="badge badge-muted">Nonaktif</span>
@@ -50,6 +51,7 @@
         </div>
     </div>
 
+    {{-- JADWAL PERTEMUAN --}}
     <div class="card">
         <div class="card-head">
             <div>
@@ -58,10 +60,14 @@
                     Daftar jadwal pertemuan kelas yang telah dibuat oleh Admin Puskesmas.
                 </p>
             </div>
+
+            <span class="badge">
+                {{ $kelas->sesiKelas->count() }} sesi
+            </span>
         </div>
 
         <div class="list">
-            @forelse($kelas->sesiKelas as $sesi)
+            @forelse ($kelas->sesiKelas as $sesi)
                 <div class="list-item">
                     <div>
                         <strong>
@@ -75,10 +81,17 @@
                         </p>
                     </div>
 
-                    <div>
+                    <div class="toolbar">
                         <span class="badge {{ $sesi->badgeClass() }}">
                             {{ $sesi->statusLabel() }}
                         </span>
+
+                        <a
+                            href="{{ route('kader.sesi.show', $sesi) }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Detail Sesi
+                        </a>
                     </div>
                 </div>
             @empty
@@ -89,6 +102,7 @@
         </div>
     </div>
 
+    {{-- PESERTA KELAS --}}
     <div class="card">
         <div class="card-head">
             <div>
@@ -116,7 +130,7 @@
                 </thead>
 
                 <tbody>
-                    @forelse($kelas->peserta as $index => $balita)
+                    @forelse ($kelas->peserta as $index => $balita)
                         <tr>
                             <td>{{ $index + 1 }}</td>
 
