@@ -28,9 +28,10 @@ return new class extends Migration
             $table->decimal('lingkar_kepala', 5, 2)->nullable();
 
             $table->enum('status_risiko', [
+                'belum_dinilai',
                 'normal',
                 'berisiko',
-            ])->default('normal');
+            ])->default('belum_dinilai');
 
             $table->text('keterangan')->nullable();
             $table->text('catatan')->nullable();
