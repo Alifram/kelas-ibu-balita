@@ -1,28 +1,32 @@
+﻿
 <?php
 
-use App\Http\Controllers\Admin\SesiKelasController;
-use App\Http\Controllers\MateriAksesController;
-use App\Http\Controllers\PengumumanAksesController;
+use App\Http\Controllers\Admin\AkunController;
+use App\Http\Controllers\Admin\DistribusiController;
+use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Admin\LaporanProgramController;
+use App\Http\Controllers\Admin\MateriController;
+use App\Http\Controllers\Admin\MonitoringNilaiController;
 use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\Admin\PosyanduController;
-use App\Http\Controllers\Admin\MonitoringNilaiController;
-use App\Http\Controllers\Admin\AkunController;
-use App\Http\Controllers\Admin\KelasController;
-use App\Http\Controllers\Admin\MateriController;
-use App\Http\Controllers\Admin\DistribusiController;
-use App\Http\Controllers\Kader\SesiController;
-use App\Http\Controllers\Kader\PengukuranController;
-use App\Http\Controllers\Kader\KehadiranController;
-use App\Http\Controllers\Kader\IbuWaliController;
-use App\Http\Controllers\Kader\NilaiTesController;
-use App\Http\Controllers\Kader\BalitaController;
-use App\Http\Controllers\Kader\KelasController as KaderKelasController;
+use App\Http\Controllers\Admin\SesiKelasController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
-use App\Http\Controllers\Ibu\NilaiController as IbuNilaiController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Ibu\NilaiController as IbuNilaiController;
+use App\Http\Controllers\Kader\BalitaController;
+use App\Http\Controllers\Kader\IbuWaliController;
+use App\Http\Controllers\Kader\KehadiranController;
+use App\Http\Controllers\Kader\KelasController as KaderKelasController;
+use App\Http\Controllers\Kader\KegiatanController;
+use App\Http\Controllers\Kader\LaporanController as KaderLaporanController;
+use App\Http\Controllers\Kader\NilaiTesController;
+use App\Http\Controllers\Kader\PengukuranController;
+use App\Http\Controllers\Kader\PengumumanController;
+use App\Http\Controllers\Kader\SesiController;
+use App\Http\Controllers\MateriAksesController;
+use App\Http\Controllers\PengumumanAksesController;
 use Illuminate\Support\Facades\Route;
-
 
 Route::redirect('/', '/login');
 
@@ -56,6 +60,7 @@ Route::middleware('auth')->group(function () {
             ->group(function () {
                 Route::resource('posyandu', PosyanduController::class);
                 Route::resource('akun', AkunController::class);
+
                 Route::resource('kelas', KelasController::class)
                     ->parameters(['kelas' => 'kelas']);
 
@@ -84,14 +89,24 @@ Route::middleware('auth')->group(function () {
                     ->name('distribusi.store');
 
                 Route::delete('/distribusi/{materi}/{kelas}', [
-                DistribusiController::class,
-                'destroy',
+                    DistribusiController::class,
+                    'destroy',
                 ])->name('distribusi.destroy');
 
                 Route::get('/nilai', [
                     MonitoringNilaiController::class,
                     'index',
                 ])->name('nilai.index');
+
+                Route::get('/laporan', [
+                    LaporanProgramController::class,
+                    'index',
+                ])->name('laporan.index');
+
+                Route::get('/laporan/{laporan}', [
+                    LaporanProgramController::class,
+                    'show',
+                ])->name('laporan.show');
             });
 
         Route::middleware('role:ibu')
@@ -114,9 +129,9 @@ Route::middleware('auth')->group(function () {
                     ->name('pengumuman.show');
 
                 Route::get('/nilai', [
-                        IbuNilaiController::class,
-                        'index',
-                    ])->name('nilai');
+                    IbuNilaiController::class,
+                    'index',
+                ])->name('nilai');
             });
 
         Route::middleware('role:kader')
@@ -125,6 +140,21 @@ Route::middleware('auth')->group(function () {
             ->group(function () {
                 Route::get('/dashboard', [DashboardController::class, 'index'])
                     ->name('dashboard');
+
+                Route::get('/laporan', [
+                    KaderLaporanController::class,
+                    'index',
+                ])->name('laporan.index');
+
+                Route::get('/laporan/{sesi}/buat', [
+                    KaderLaporanController::class,
+                    'create',
+                ])->name('laporan.create');
+
+                Route::post('/laporan/{sesi}', [
+                    KaderLaporanController::class,
+                    'store',
+                ])->name('laporan.store');
 
                 Route::get('/nilai', [
                     NilaiTesController::class,
@@ -142,6 +172,7 @@ Route::middleware('auth')->group(function () {
                 ])->name('nilai.update');
 
                 Route::resource('ibu', IbuWaliController::class);
+
                 Route::resource('balita', BalitaController::class)
                     ->parameters(['balita' => 'balita']);
 
@@ -155,9 +186,9 @@ Route::middleware('auth')->group(function () {
                     ->name('sesi.show');
 
                 Route::post('/sesi/{sesi}/kehadiran', [
-                        KehadiranController::class,
-                        'store',
-                    ])->name('sesi.kehadiran.store');
+                    KehadiranController::class,
+                    'store',
+                ])->name('sesi.kehadiran.store');
 
                 Route::get('/pengukuran', [
                     PengukuranController::class,
@@ -198,8 +229,8 @@ Route::middleware('auth')->group(function () {
             ->name('ibu.dashboard');
 
         Route::get('/materi/{materi}/unduh', [
-                MateriAksesController::class,
-                'unduh',
-            ])->name('materi.unduh');
+            MateriAksesController::class,
+            'unduh',
+        ])->name('materi.unduh');
     });
 });
