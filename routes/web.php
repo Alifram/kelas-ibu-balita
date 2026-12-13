@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\SesiKelasController;
+use App\Http\Controllers\MateriAksesController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Admin\MateriController;
+use App\Http\Controllers\Admin\DistribusiController;
 use App\Http\Controllers\Kader\SesiController;
 use App\Http\Controllers\Kader\PengukuranController;
 use App\Http\Controllers\Kader\KehadiranController;
@@ -62,6 +65,34 @@ Route::middleware('auth')->group(function () {
 
                 Route::delete('/sesi/{sesi}', [SesiKelasController::class, 'destroy'])
                     ->name('sesi.destroy');
+
+                Route::resource('materi', MateriController::class)
+                    ->except(['show']);
+
+                Route::get('/distribusi', [DistribusiController::class, 'index'])
+                    ->name('distribusi.index');
+
+                Route::post('/distribusi', [DistribusiController::class, 'store'])
+                    ->name('distribusi.store');
+
+                Route::delete('/distribusi/{materi}/{kelas}', [
+                DistribusiController::class,
+                'destroy',
+                ])->name('distribusi.destroy');
+            });
+
+        Route::middleware('role:ibu')
+            ->prefix('ibu')
+            ->name('ibu.')
+            ->group(function () {
+                Route::get('/dashboard', [DashboardController::class, 'index'])
+                    ->name('dashboard');
+
+                Route::get('/materi', [MateriAksesController::class, 'index'])
+                    ->name('materi.index');
+
+                Route::get('/materi/{materi}', [MateriAksesController::class, 'show'])
+                    ->name('materi.show');
             });
 
         Route::middleware('role:kader')
@@ -109,10 +140,21 @@ Route::middleware('auth')->group(function () {
 
                 Route::post('/sesi/{sesi}/akhiri', [SesiController::class, 'akhiri'])
                     ->name('sesi.akhiri');
+
+                Route::get('/materi', [MateriAksesController::class, 'index'])
+                    ->name('materi.index');
+
+                Route::get('/materi/{materi}', [MateriAksesController::class, 'show'])
+                    ->name('materi.show');
             });
 
         Route::get('/ibu/dashboard', [DashboardController::class, 'index'])
             ->middleware('role:ibu')
             ->name('ibu.dashboard');
+
+        Route::get('/materi/{materi}/unduh', [
+                MateriAksesController::class,
+                'unduh',
+            ])->name('materi.unduh');
     });
 });
