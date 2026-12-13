@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Kader\KehadiranController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Kader\IbuWaliController;
 use App\Http\Controllers\Kader\BalitaController;
@@ -80,6 +81,11 @@ Route::middleware('auth')->group(function () {
 
                 Route::get('/sesi/{sesi}', [SesiController::class, 'show'])
                     ->name('sesi.show');
+
+                Route::post('/sesi/{sesi}/kehadiran', [
+                        KehadiranController::class,
+                        'store',
+                    ])->name('sesi.kehadiran.store');
 
                 Route::post('/sesi/{sesi}/mulai', [SesiController::class, 'mulai'])
                     ->name('sesi.mulai');
