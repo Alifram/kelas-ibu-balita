@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\SesiKelasController;
+use App\Http\Controllers\Kader\SesiController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
@@ -45,6 +47,18 @@ Route::middleware('auth')->group(function () {
                 Route::resource('akun', AkunController::class);
                 Route::resource('kelas', KelasController::class)
                     ->parameters(['kelas' => 'kelas']);
+                // Manajemen sesi kelas
+                Route::post('/kelas/{kelas}/sesi', [SesiKelasController::class, 'store'])
+                    ->name('kelas.sesi.store');
+
+                Route::get('/sesi/{sesi}/edit', [SesiKelasController::class, 'edit'])
+                    ->name('sesi.edit');
+
+                Route::put('/sesi/{sesi}', [SesiKelasController::class, 'update'])
+                    ->name('sesi.update');
+
+                Route::delete('/sesi/{sesi}', [SesiKelasController::class, 'destroy'])
+                    ->name('sesi.destroy');
             });
 
         Route::middleware('role:kader')
@@ -63,6 +77,15 @@ Route::middleware('auth')->group(function () {
 
                 Route::get('/kelas/{kelas}', [KaderKelasController::class, 'show'])
                     ->name('kelas.show');
+
+                Route::get('/sesi/{sesi}', [SesiController::class, 'show'])
+                    ->name('sesi.show');
+
+                Route::post('/sesi/{sesi}/mulai', [SesiController::class, 'mulai'])
+                    ->name('sesi.mulai');
+
+                Route::post('/sesi/{sesi}/akhiri', [SesiController::class, 'akhiri'])
+                    ->name('sesi.akhiri');
             });
 
         Route::get('/ibu/dashboard', [DashboardController::class, 'index'])

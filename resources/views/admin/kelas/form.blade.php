@@ -6,6 +6,7 @@
     : 'Buat kelas baru beserta jadwal sesi pertama')
 
 @section('content')
+    {{-- FORM DATA KELAS --}}
     <div class="card">
         <div class="card-head">
             <div>
@@ -118,6 +119,7 @@
                     @error('kader_id')
                         <span class="error">{{ $message }}</span>
                     @enderror
+
                     <small class="muted">
                         Pilih Kader aktif dari Posyandu yang sama dengan kelas.
                     </small>
@@ -172,9 +174,11 @@
                                 required
                             >
                         </div>
+
                         @error('jam_mulai')
                             <span class="error">{{ $message }}</span>
                         @enderror
+
                         @error('jam_selesai')
                             <span class="error">{{ $message }}</span>
                         @enderror
@@ -208,7 +212,7 @@
                         </option>
                         <option
                             value="nonaktif"
-                            @selected(old('status', $kelas->status) === 'nonaktif')
+                            @selected(old('status', $kelas->status ?? '') === 'nonaktif')
                         >
                             Nonaktif
                         </option>
@@ -251,13 +255,96 @@
         </form>
     </div>
 
+    {{-- PENGELOLAAN SESI HANYA UNTUK KELAS YANG SUDAH ADA --}}
     @if ($kelas->exists)
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Tambah jadwal sesi</h2>
+                    <p class="muted">
+                        Tambahkan pertemuan berikutnya untuk kelas {{ $kelas->nama }}.
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('admin.kelas.sesi.store', $kelas) }}">
+                @csrf
+
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="topik_sesi">Topik sesi *</label>
+                        <input
+                            type="text"
+                            id="topik_sesi"
+                            name="topik"
+                            value="{{ old('topik') }}"
+                            placeholder="Contoh: Pemberian MPASI sesuai usia"
+                            maxlength="150"
+                            required
+                        >
+                        @error('topik')
+                            <span class="error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="tanggal_sesi">Tanggal sesi *</label>
+                        <input
+                            type="date"
+                            id="tanggal_sesi"
+                            name="tanggal"
+                            value="{{ old('tanggal') }}"
+                            min="{{ now()->toDateString() }}"
+                            required
+                        >
+                        @error('tanggal')
+                            <span class="error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="field">
+                        <label>Waktu sesi *</label>
+                        <div class="toolbar">
+                            <input
+                                type="time"
+                                name="jam_mulai"
+                                value="{{ old('jam_mulai', '09:00') }}"
+                                required
+                            >
+                            <span>s.d.</span>
+                            <input
+                                type="time"
+                                name="jam_selesai"
+                                value="{{ old('jam_selesai', '11:00') }}"
+                                required
+                            >
+                        </div>
+
+                        @error('jam_mulai')
+                            <span class="error">{{ $message }}</span>
+                        @enderror
+
+                        @error('jam_selesai')
+                            <span class="error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        Tambahkan sesi
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {{-- DAFTAR JADWAL SESI --}}
         <div class="card">
             <div class="card-head">
                 <div>
                     <h2>Jadwal sesi kelas</h2>
                     <p class="muted">
-                        Riwayat sesi yang sudah tercatat pada kelas ini.
+                        Kelola jadwal dan lihat riwayat pelaksanaan setiap pertemuan.
                     </p>
                 </div>
 
@@ -273,27 +360,67 @@
                             <th>Tanggal</th>
                             <th>Waktu</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse ($kelas->sesiKelas as $sesi)
                             <tr>
-                                <td>Sesi {{ $sesi->pertemuan_ke }}</td>
+                                <td>
+                                    <strong>Sesi {{ $sesi->pertemuan_ke }}</strong>
+                                </td>
+
                                 <td>{{ $sesi->topik ?? '-' }}</td>
+
                                 <td>
                                     {{ $sesi->tanggal->translatedFormat('d M Y') }}
                                 </td>
+
                                 <td>{{ $sesi->jam() }}</td>
+
                                 <td>
                                     <span class="badge {{ $sesi->badgeClass() }}">
                                         {{ $sesi->statusLabel() }}
                                     </span>
                                 </td>
+
+                                <td>
+                                    @if ($sesi->status === 'terjadwal')
+                                        <div class="toolbar">
+                                            <a
+                                                href="{{ route('admin.sesi.edit', $sesi) }}"
+                                                class="btn btn-outline btn-sm"
+                                            >
+                                                Ubah
+                                            </a>
+
+                                            <form
+                                                method="POST"
+                                                action="{{ route('admin.sesi.destroy', $sesi) }}"
+                                                onsubmit="return confirm('Yakin ingin menghapus jadwal sesi ini?')"
+                                            >
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-outline btn-sm"
+                                                >
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @else
+                                        <span class="muted small">
+                                            Tidak dapat diubah
+                                        </span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="empty">
+                                <td colspan="6" class="empty">
                                     Belum ada sesi kelas.
                                 </td>
                             </tr>
@@ -303,8 +430,9 @@
             </div>
 
             <p class="muted small mt">
-                Pengelolaan penambahan, perubahan, dan penghapusan jadwal sesi
-                akan tersedia melalui fitur manajemen sesi kelas.
+                Sesi yang sudah dimulai atau selesai tidak dapat diubah.
+                Penghapusan sesi terjadwal tetap memerlukan pemeriksaan riwayat
+                kehadiran, nilai tes, pengukuran, dan laporan.
             </p>
         </div>
     @endif
