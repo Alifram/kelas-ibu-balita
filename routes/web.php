@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\SesiKelasController;
 use App\Http\Controllers\MateriAksesController;
 use App\Http\Controllers\Admin\PosyanduController;
+use App\Http\Controllers\Admin\MonitoringNilaiController;
 use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MateriController;
@@ -11,10 +12,12 @@ use App\Http\Controllers\Kader\SesiController;
 use App\Http\Controllers\Kader\PengukuranController;
 use App\Http\Controllers\Kader\KehadiranController;
 use App\Http\Controllers\Kader\IbuWaliController;
+use App\Http\Controllers\Kader\NilaiTesController;
 use App\Http\Controllers\Kader\BalitaController;
 use App\Http\Controllers\Kader\KelasController as KaderKelasController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Ibu\NilaiController as IbuNilaiController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,7 +56,7 @@ Route::middleware('auth')->group(function () {
                 Route::resource('akun', AkunController::class);
                 Route::resource('kelas', KelasController::class)
                     ->parameters(['kelas' => 'kelas']);
-                // Manajemen sesi kelas
+
                 Route::post('/kelas/{kelas}/sesi', [SesiKelasController::class, 'store'])
                     ->name('kelas.sesi.store');
 
@@ -79,6 +82,11 @@ Route::middleware('auth')->group(function () {
                 DistribusiController::class,
                 'destroy',
                 ])->name('distribusi.destroy');
+
+                Route::get('/nilai', [
+                    MonitoringNilaiController::class,
+                    'index',
+                ])->name('nilai.index');
             });
 
         Route::middleware('role:ibu')
@@ -93,6 +101,11 @@ Route::middleware('auth')->group(function () {
 
                 Route::get('/materi/{materi}', [MateriAksesController::class, 'show'])
                     ->name('materi.show');
+
+                Route::get('/nilai', [
+                        IbuNilaiController::class,
+                        'index',
+                    ])->name('nilai');
             });
 
         Route::middleware('role:kader')
@@ -101,6 +114,21 @@ Route::middleware('auth')->group(function () {
             ->group(function () {
                 Route::get('/dashboard', [DashboardController::class, 'index'])
                     ->name('dashboard');
+
+                Route::get('/nilai', [
+                    NilaiTesController::class,
+                    'index',
+                ])->name('nilai.index');
+
+                Route::get('/sesi/{sesi}/nilai/{jenis}', [
+                    NilaiTesController::class,
+                    'edit',
+                ])->name('nilai.edit');
+
+                Route::put('/sesi/{sesi}/nilai/{jenis}', [
+                    NilaiTesController::class,
+                    'update',
+                ])->name('nilai.update');
 
                 Route::resource('ibu', IbuWaliController::class);
                 Route::resource('balita', BalitaController::class)
