@@ -39,11 +39,51 @@ class LaporanKelas extends Model
 
     public function sesiKelas(): BelongsTo
     {
-        return $this->belongsTo(SesiKelas::class);
+        return $this->belongsTo(SesiKelas::class, 'sesi_kelas_id');
+    }
+
+    // Alias agar kompatibel dengan pemanggilan relasi sesi.
+    public function sesi(): BelongsTo
+    {
+        return $this->sesiKelas();
     }
 
     public function kader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'kader_id');
+    }
+
+    /**
+     * Menghitung ringkasan data dari satu sesi kelas.
+     */
+    public static function ringkasanDari(SesiKelas $sesi): array
+    {
+        $kehadiran = $sesi->kehadiran()->get();
+        $nilai = $sesi->nilaiTes()->get();
+        $pengukuran = $sesi->pengukuran()->get();
+
+        return [
+            'jumlah_hadir' => $kehadiran
+                ->where('status', 'hadir')
+                ->count(),
+
+            'jumlah_tidak_hadir' => $kehadiran
+                ->where('status', '!=', 'hadir')
+                ->count(),
+
+            'rata_pretest' => $nilai->avg('pretest') !== null
+                ? round((float) $nilai->avg('pretest'), 1)
+                : null,
+
+            'rata_posttest' => $nilai->avg('posttest') !== null
+                ? round((float) $nilai->avg('posttest'), 1)
+                : null,
+
+            'jumlah_diukur' => $pengukuran->count(),
+
+            'jumlah_berisiko' => $pengukuran
+                ->where('status_risiko', 'berisiko')
+                ->count(),
+        ];
     }
 }
