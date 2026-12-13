@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\SesiKelasController;
 use App\Http\Controllers\MateriAksesController;
+use App\Http\Controllers\PengumumanAksesController;
+use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\MonitoringNilaiController;
 use App\Http\Controllers\Admin\AkunController;
@@ -72,6 +74,9 @@ Route::middleware('auth')->group(function () {
                 Route::resource('materi', MateriController::class)
                     ->except(['show']);
 
+                Route::resource('pengumuman', AdminPengumumanController::class)
+                    ->except(['show']);
+
                 Route::get('/distribusi', [DistribusiController::class, 'index'])
                     ->name('distribusi.index');
 
@@ -101,6 +106,12 @@ Route::middleware('auth')->group(function () {
 
                 Route::get('/materi/{materi}', [MateriAksesController::class, 'show'])
                     ->name('materi.show');
+
+                Route::get('/pengumuman', [PengumumanAksesController::class, 'index'])
+                    ->name('pengumuman.index');
+
+                Route::get('/pengumuman/{pengumuman}', [PengumumanAksesController::class, 'show'])
+                    ->name('pengumuman.show');
 
                 Route::get('/nilai', [
                         IbuNilaiController::class,
@@ -174,6 +185,12 @@ Route::middleware('auth')->group(function () {
 
                 Route::get('/materi/{materi}', [MateriAksesController::class, 'show'])
                     ->name('materi.show');
+
+                Route::get('/pengumuman', [PengumumanAksesController::class, 'index'])
+                    ->name('pengumuman.index');
+
+                Route::get('/pengumuman/{pengumuman}', [PengumumanAksesController::class, 'show'])
+                    ->name('pengumuman.show');
             });
 
         Route::get('/ibu/dashboard', [DashboardController::class, 'index'])
