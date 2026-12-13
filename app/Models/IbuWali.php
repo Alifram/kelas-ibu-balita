@@ -48,6 +48,18 @@ class IbuWali extends Model
         return $this->hasMany(Balita::class);
     }
 
+    public function nikSamar(): string
+    {
+        $nik = (string) $this->nik;
+
+        if (strlen($nik) !== 16) {
+            return 'NIK tidak valid';
+        }
+
+        return substr($nik, 0, 4)
+            .' •••• •••• '
+            .substr($nik, -4);
+    }
     public function nilaiTes(): HasMany
     {
         return $this->hasMany(NilaiTes::class);
