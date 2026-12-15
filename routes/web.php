@@ -1,9 +1,10 @@
-﻿
+
 <?php
 
 use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\DistribusiController;
 use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Admin\MonitoringTumbuhKembangController;
 use App\Http\Controllers\Admin\LaporanProgramController;
 use App\Http\Controllers\Admin\MateriController;
 use App\Http\Controllers\Admin\MonitoringNilaiController;
@@ -107,6 +108,16 @@ Route::middleware('auth')->group(function () {
                     LaporanProgramController::class,
                     'show',
                 ])->name('laporan.show');
+
+                Route::get('/tumbuh-kembang', [
+                    MonitoringTumbuhKembangController::class,
+                    'index',
+                ])->name('tumbuh-kembang.index');
+
+                Route::get('/tumbuh-kembang/{balita}/riwayat', [
+                    MonitoringTumbuhKembangController::class,
+                    'riwayat',
+                ])->name('tumbuh-kembang.riwayat');
             });
 
         Route::middleware('role:ibu')
