@@ -170,7 +170,11 @@ class MaterialManagementTest extends TestCase
             'file_ukuran' => 102400,
         ]));
 
-        $fileBaru = UploadedFile::fake()->image('baru.png');
+        $fileBaru = UploadedFile::fake()->create(
+            'baru.png',
+            100,
+            'image/png'
+        );
 
         $this->actingAs($admin)
             ->put(route('admin.materi.update', $materi), [
