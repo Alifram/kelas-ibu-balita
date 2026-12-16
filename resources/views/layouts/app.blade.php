@@ -10,7 +10,7 @@
 
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body>
+<body class="role-{{ auth()->user()->role }}">
 <div class="app">
     @include('partials.sidebar')
 

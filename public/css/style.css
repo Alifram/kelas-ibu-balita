@@ -22,6 +22,33 @@
     --radius: 10px;
 }
 
+/* ---------- Tema warna khusus Kader (Hijau-Biru) & Ibu/Wali (Pink Soft) ---------- */
+body.role-kader {
+    --bg: #dff1f6;
+    --line: #cde6ee;
+    --soft: #e6f5f9;
+    --soft-2: #f3fafc;
+    --primary: #0e6f88;
+    --primary-dark: #0a586c;
+    --title: #0b5d73;
+    --text: #153e4a;
+    --muted: #4b7987;
+    --sky: #6bbcd1;
+}
+
+body.role-ibu {
+    --bg: #fceef3;
+    --line: #f3d7e2;
+    --soft: #fdf2f6;
+    --soft-2: #fef8fa;
+    --primary: #b8446c;
+    --primary-dark: #993457;
+    --title: #9e355a;
+    --text: #4a2030;
+    --muted: #8f566b;
+    --sky: #e89bb6;
+}
+
 * { box-sizing: border-box; }
 
 body {
