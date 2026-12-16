@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('balita', function (Blueprint $table) {
-            //
+            $table->text('catatan_khusus')->nullable()->after('nama_ibu');
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('balita', function (Blueprint $table) {
-            //
+            $table->dropColumn('catatan_khusus');
         });
     }
 };
