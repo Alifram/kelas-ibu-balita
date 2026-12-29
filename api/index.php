@@ -1,5 +1,8 @@
 <?php
 
+$_SERVER['HTTPS'] = 'on';
+$_SERVER['SERVER_PORT'] = 443;
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
