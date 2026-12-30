@@ -174,7 +174,7 @@ class MaterialAccessIsolationTest extends TestCase
 
     public function test_ibu_tidak_dapat_mengunduh_berkas_materi_kelas_lain(): void
     {
-        Storage::fake('local');
+        Storage::fake('materials');
 
         [$ibu, $akun, $posyandu] = $this->buatIbu('3301000000000004');
 
@@ -203,7 +203,7 @@ class MaterialAccessIsolationTest extends TestCase
 
         $path = 'materi/berkas-rahasia.pdf';
 
-        Storage::disk('local')->put($path, 'Isi berkas pengujian.');
+        Storage::disk('materials')->put($path, 'Isi berkas pengujian.');
 
         $materiLain = $this->buatMateri('Berkas Kelas Lain');
 

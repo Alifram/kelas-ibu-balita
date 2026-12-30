@@ -11,8 +11,40 @@ use Illuminate\Support\Facades\DB;
 class KehadiranController extends Controller
 {
     /**
-     * Memastikan sesi merupakan milik Kader yang login.
+     * Memastikan Kader memiliki hak akses modul kehadiran.
      */
+    private function pastikanHakAkses(Request $request): void
+    {
+        if (!$request->user()->punyaAkses('kehadiran')) {
+            abort(403, 'Anda tidak memiliki hak akses modul kehadiran.');
+        }
+    }
+
+    /**
+     * Menampilkan daftar sesi untuk pengelolaan kehadiran.
+     */
+    public function index(Request $request): \Illuminate\View\View
+    {
+        $this->pastikanHakAkses($request);
+
+        $sesi = SesiKelas::query()
+            ->with([
+                'kelas' => function ($query) {
+                    $query->with('posyandu')->withCount('peserta');
+                },
+            ])
+            ->whereHas('kelas', function ($query) use ($request) {
+                $query->where('kader_id', $request->user()->id);
+            })
+            ->whereIn('status', ['berlangsung', 'selesai'])
+            ->withCount('kehadiran')
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('kader.kehadiran.index', compact('sesi'));
+    }
+
     private function pastikanMilikKader(
         Request $request,
         SesiKelas $sesi
@@ -33,6 +65,7 @@ class KehadiranController extends Controller
         Request $request,
         SesiKelas $sesi
     ): RedirectResponse {
+        $this->pastikanHakAkses($request);
         $this->pastikanMilikKader($request, $sesi);
 
         if ($sesi->status !== 'berlangsung') {

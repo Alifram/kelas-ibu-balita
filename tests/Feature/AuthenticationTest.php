@@ -131,4 +131,90 @@ class AuthenticationTest extends TestCase
         $response->assertSessionHasErrors('email');
         $this->assertGuest();
     }
+
+    public function test_user_can_change_temporary_password_successfully(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'status' => 'aktif',
+            'must_change_password' => true,
+            'password' => 'PasswordSementara123!',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('password.update'), [
+            'current_password' => 'PasswordSementara123!',
+            'password' => 'PasswordBaruAman123!',
+            'password_confirmation' => 'PasswordBaruAman123!',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+
+        $user->refresh();
+
+        $this->assertTrue(
+            \Illuminate\Support\Facades\Hash::check(
+                'PasswordBaruAman123!',
+                $user->password
+            )
+        );
+
+        $this->assertFalse($user->must_change_password);
+    }
+
+    public function test_password_change_rejects_incorrect_current_password(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'must_change_password' => true,
+            'password' => 'PasswordSementara123!',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('password.update'), [
+            'current_password' => 'PasswordSalah123!',
+            'password' => 'PasswordBaruAman123!',
+            'password_confirmation' => 'PasswordBaruAman123!',
+        ]);
+
+        $response->assertSessionHasErrors('current_password');
+
+        $this->assertTrue($user->fresh()->must_change_password);
+    }
+
+    public function test_password_change_rejects_mismatched_confirmation(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'must_change_password' => true,
+            'password' => 'PasswordSementara123!',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('password.update'), [
+            'current_password' => 'PasswordSementara123!',
+            'password' => 'PasswordBaruAman123!',
+            'password_confirmation' => 'PasswordBerbeda123!',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+
+        $this->assertTrue($user->fresh()->must_change_password);
+    }
+
+    public function test_password_change_rejects_password_shorter_than_twelve_characters(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'must_change_password' => true,
+            'password' => 'PasswordSementara123!',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('password.update'), [
+            'current_password' => 'PasswordSementara123!',
+            'password' => 'Pendek123!',
+            'password_confirmation' => 'Pendek123!',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+
+        $this->assertTrue($user->fresh()->must_change_password);
+        }
 }

@@ -14,7 +14,7 @@ use App\Models\Posyandu;
 use App\Models\SesiKelas;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -45,7 +45,12 @@ class DashboardController extends Controller
     {
         $kehadiran = Kehadiran::query();
         $balitaAktif = Balita::where('aktif', true)->count();
-        $nilai = NilaiTes::all();
+        $ringkasanNilai = DB::table('nilai_tes')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('COUNT(posttest) as post_terisi')
+            ->selectRaw('COUNT(*) - COUNT(posttest) as post_kosong')
+            ->selectRaw('AVG(CASE WHEN pretest IS NOT NULL AND posttest IS NOT NULL THEN posttest - pretest END) as rata_peningkatan')
+            ->first();
         $kelasAktif = Kelas::where('status', 'aktif')->count();
 
         $jumlahHadir = (clone $kehadiran)
@@ -98,8 +103,8 @@ class DashboardController extends Controller
                 ],
                 [
                     'Penyelesaian post-test',
-                    $nilai->whereNotNull('posttest')->count(),
-                    $nilai->count(),
+                    $ringkasanNilai->post_terisi,
+                    $ringkasanNilai->total,
                     'peserta',
                 ],
                 [
@@ -111,9 +116,7 @@ class DashboardController extends Controller
             ],
 
             'peningkatan' => round(
-                $nilai
-                    ->filter(fn ($item) => $item->peningkatan() !== null)
-                    ->avg(fn ($item) => $item->peningkatan()) ?? 0
+                $ringkasanNilai->rata_peningkatan ?? 0
             ),
 
             'jadwal' => SesiKelas::with([
@@ -140,7 +143,7 @@ class DashboardController extends Controller
                     $query->where('status', 'aktif');
                 })->pluck('nama'),
 
-                'post_kosong' => $nilai->whereNull('posttest')->count(),
+                'post_kosong' => $ringkasanNilai->post_kosong,
 
                 'laporan_baru' => LaporanKelas::where('status', 'terkirim')
                     ->where('dikirim_at', '>=', now()->subDays(7))
@@ -163,7 +166,6 @@ class DashboardController extends Controller
         $kelasQuery = Kelas::query()
             ->where('kader_id', $kader->id);
 
-        // Akun kader tanpa Posyandu tidak diberi akses ke kelas mana pun.
         if ($kader->posyandu_id) {
             $kelasQuery->where('posyandu_id', $kader->posyandu_id);
         } else {
@@ -286,8 +288,10 @@ class DashboardController extends Controller
 
             'nilaiTerakhir' => $ibu->nilaiTes()
                 ->with('sesi.kelas')
-                ->get()
-                ->sortByDesc(fn ($nilai) => $nilai->sesi?->tanggal)
+                ->orderByDesc(\App\Models\SesiKelas::select('tanggal')
+                    ->whereColumn('sesi_kelas.id', 'nilai_tes.sesi_kelas_id')
+                    ->limit(1))
+                ->orderByDesc('nilai_tes.id')
                 ->first(),
 
                 'pengumuman' => Pengumuman::with('kelas')

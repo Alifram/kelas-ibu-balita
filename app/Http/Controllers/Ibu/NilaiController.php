@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ibu;
 
 use App\Http\Controllers\Controller;
+use App\Models\SesiKelas;
 use Illuminate\Http\Request;
 
 class NilaiController extends Controller
@@ -14,11 +15,16 @@ class NilaiController extends Controller
         $nilai = $ibu
             ? $ibu->nilaiTes()
                 ->with('sesiKelas.kelas')
-                ->get()
-                ->sortByDesc(
-                    fn ($item) => $item->sesiKelas?->tanggal
+                ->orderByDesc(
+                    SesiKelas::select('tanggal')
+                        ->whereColumn(
+                            'sesi_kelas.id',
+                            'nilai_tes.sesi_kelas_id'
+                        )
+                        ->limit(1)
                 )
-                ->values()
+                ->orderByDesc('nilai_tes.id')
+                ->get()
             : collect();
 
         return view('ibu.nilai', [

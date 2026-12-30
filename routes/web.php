@@ -15,6 +15,8 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Ibu\NilaiController as IbuNilaiController;
+use App\Http\Controllers\Ibu\KesehatanController;
+use App\Http\Controllers\Ibu\JadwalController;
 use App\Http\Controllers\Kader\BalitaController;
 use App\Http\Controllers\Kader\IbuWaliController;
 use App\Http\Controllers\Kader\KehadiranController;
@@ -24,12 +26,31 @@ use App\Http\Controllers\Kader\LaporanController as KaderLaporanController;
 use App\Http\Controllers\Kader\NilaiTesController;
 use App\Http\Controllers\Kader\PengukuranController;
 use App\Http\Controllers\Kader\PengumumanController;
+use App\Http\Controllers\Kader\PosyanduController as KaderPosyanduController;
 use App\Http\Controllers\Kader\SesiController;
 use App\Http\Controllers\MateriAksesController;
 use App\Http\Controllers\PengumumanAksesController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login');
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    $user = $request->user();
+
+    if (!$user) {
+        return redirect()->route('login');
+    }
+
+    if ($user->must_change_password) {
+        return redirect()->route('password.edit');
+    }
+
+    return match ($user->role) {
+        'admin' => redirect()->route('admin.dashboard'),
+        'kader' => redirect()->route('kader.dashboard'),
+        'ibu' => redirect()->route('ibu.dashboard'),
+        default => abort(403, 'Role akun tidak dikenali.'),
+    };
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])
@@ -51,6 +72,13 @@ Route::middleware('auth')->group(function () {
         ->name('password.update');
 
     Route::middleware('password.changed')->group(function () {
+        Route::middleware('role:ibu,kader')->group(function () {
+            Route::get('/profil', [ProfilController::class, 'edit'])
+                ->name('profil.edit');
+
+            Route::put('/profil', [ProfilController::class, 'update'])
+                ->name('profil.update');
+        });
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])
             ->middleware('role:admin')
             ->name('admin.dashboard');
@@ -127,6 +155,9 @@ Route::middleware('auth')->group(function () {
                 Route::get('/dashboard', [DashboardController::class, 'index'])
                     ->name('dashboard');
 
+
+
+
                 Route::get('/materi', [MateriAksesController::class, 'index'])
                     ->name('materi.index');
 
@@ -138,6 +169,16 @@ Route::middleware('auth')->group(function () {
 
                 Route::get('/pengumuman/{pengumuman}', [PengumumanAksesController::class, 'show'])
                     ->name('pengumuman.show');
+
+                Route::get('/jadwal', [
+                    JadwalController::class,
+                    'index',
+                ])->name('jadwal');
+
+                Route::get('/kesehatan/{balita}', [
+                    KesehatanController::class,
+                    'index',
+                ])->name('kesehatan');
 
                 Route::get('/nilai', [
                     IbuNilaiController::class,
@@ -151,6 +192,12 @@ Route::middleware('auth')->group(function () {
             ->group(function () {
                 Route::get('/dashboard', [DashboardController::class, 'index'])
                     ->name('dashboard');
+
+                Route::get('/posyandu', [
+                    KaderPosyanduController::class,
+                    'edit',
+                ])->name('posyandu.edit');
+
 
                 Route::get('/laporan', [
                     KaderLaporanController::class,
@@ -200,6 +247,11 @@ Route::middleware('auth')->group(function () {
                     KehadiranController::class,
                     'store',
                 ])->name('sesi.kehadiran.store');
+
+                Route::get('/kehadiran', [
+                    KehadiranController::class,
+                    'index',
+                ])->name('kehadiran.index');
 
                 Route::get('/pengukuran', [
                     PengukuranController::class,

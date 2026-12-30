@@ -90,7 +90,7 @@ class MaterialManagementTest extends TestCase
 
     public function test_admin_dapat_mengunggah_berkas_materi(): void
     {
-        Storage::fake('local');
+        Storage::fake('materials');
 
         $admin = $this->admin();
 
@@ -118,7 +118,7 @@ class MaterialManagementTest extends TestCase
         $this->assertNotNull($materi->file_path);
         $this->assertNotNull($materi->file_ukuran);
 
-        Storage::disk('local')->assertExists($materi->file_path);
+        Storage::disk('materials')->assertExists($materi->file_path);
     }
 
     public function test_admin_dapat_memperbarui_materi_artikel(): void
@@ -151,7 +151,7 @@ class MaterialManagementTest extends TestCase
 
     public function test_admin_dapat_mengganti_berkas_materi(): void
     {
-        Storage::fake('local');
+        Storage::fake('materials');
 
         $admin = $this->admin();
 
@@ -161,7 +161,7 @@ class MaterialManagementTest extends TestCase
             'application/pdf'
         );
 
-        $pathLama = $fileLama->store('materi', 'local');
+        $pathLama = $fileLama->store('materi', 'materials');
 
         $materi = Materi::create($this->dataMateri([
             'tipe' => 'pdf',
@@ -189,13 +189,13 @@ class MaterialManagementTest extends TestCase
         $this->assertSame('baru.png', $materi->file_nama);
         $this->assertNotSame($pathLama, $materi->file_path);
 
-        Storage::disk('local')->assertMissing($pathLama);
-        Storage::disk('local')->assertExists($materi->file_path);
+        Storage::disk('materials')->assertMissing($pathLama);
+        Storage::disk('materials')->assertExists($materi->file_path);
     }
 
     public function test_admin_dapat_menghapus_materi_dan_berkasnya(): void
     {
-        Storage::fake('local');
+        Storage::fake('materials');
 
         $admin = $this->admin();
 
@@ -205,7 +205,7 @@ class MaterialManagementTest extends TestCase
             'application/pdf'
         );
 
-        $path = $berkas->store('materi', 'local');
+        $path = $berkas->store('materi', 'materials');
 
         $materi = Materi::create($this->dataMateri([
             'tipe' => 'pdf',
@@ -223,7 +223,7 @@ class MaterialManagementTest extends TestCase
             'id' => $materi->id,
         ]);
 
-        Storage::disk('local')->assertMissing($path);
+        Storage::disk('materials')->assertMissing($path);
     }
 
     public function test_validasi_menolak_kategori_materi_yang_tidak_valid(): void

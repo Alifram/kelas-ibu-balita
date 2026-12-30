@@ -88,7 +88,7 @@ class MateriController extends Controller
 
         // Hapus file lama hanya setelah data berhasil diperbarui.
         if ($fileBaru && $fileLama) {
-            Storage::disk('local')->delete($fileLama);
+            Storage::disk('materials')->delete($fileLama);
         }
 
         return redirect()
@@ -104,7 +104,7 @@ class MateriController extends Controller
         $materi->delete();
 
         if ($filePath) {
-            Storage::disk('local')->delete($filePath);
+            Storage::disk('materials')->delete($filePath);
         }
 
         return redirect()
@@ -175,7 +175,7 @@ class MateriController extends Controller
         if ($request->hasFile('berkas')) {
             $file = $request->file('berkas');
 
-            $path = $file->store('materi', 'local');
+            $path = $file->store('materi', 'materials');
 
             if (!$path) {
                 throw ValidationException::withMessages([

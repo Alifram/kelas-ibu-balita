@@ -332,6 +332,79 @@ class TumbuhKembangMonitoringTest extends TestCase
             ->assertSee('Normal');
     }
 
+    public function test_pencarian_berdasarkan_nama_balita(): void
+    {
+        $posyandu = $this->buatPosyandu('Posyandu Melati');
+        $kader = $this->buatKader($posyandu);
+        $kelas = $this->buatKelas($posyandu, $kader, 'Kelas Melati');
+
+        $ibu = $this->buatIbu($posyandu, 'Ibu Melati');
+
+        $this->buatBalita($ibu, $kelas, 'Anak Melati');
+        $this->buatBalita($ibu, $kelas, 'Anak Mawar');
+
+        $response = $this->actingAs($this->admin())
+            ->get(route('admin.tumbuh-kembang.index', [
+                'cari' => 'Anak Melati',
+            ]));
+
+        $response->assertOk()
+            ->assertSee('Anak Melati')
+            ->assertDontSee('Anak Mawar');
+    }
+
+    public function test_pencarian_berdasarkan_nama_ibu_wali(): void
+    {
+        $posyandu = $this->buatPosyandu('Posyandu Melati');
+        $kader = $this->buatKader($posyandu);
+        $kelas = $this->buatKelas($posyandu, $kader, 'Kelas Melati');
+
+        $ibuMelati = $this->buatIbu($posyandu, 'Ibu Melati');
+        $ibuMawar = $this->buatIbu($posyandu, 'Ibu Mawar');
+
+        $this->buatBalita($ibuMelati, $kelas, 'Anak Melati');
+        $this->buatBalita($ibuMawar, $kelas, 'Anak Mawar');
+
+        $response = $this->actingAs($this->admin())
+            ->get(route('admin.tumbuh-kembang.index', [
+                'cari' => 'Ibu Melati',
+            ]));
+
+        $response->assertOk()
+            ->assertSee('Anak Melati')
+            ->assertDontSee('Anak Mawar');
+    }
+
+    public function test_balita_tidak_aktif_tidak_muncul_di_monitoring(): void
+    {
+        $posyandu = $this->buatPosyandu('Posyandu Melati');
+        $kader = $this->buatKader($posyandu);
+        $kelas = $this->buatKelas($posyandu, $kader, 'Kelas Melati');
+        $ibu = $this->buatIbu($posyandu, 'Ibu Melati');
+
+        $balitaAktif = $this->buatBalita(
+            $ibu,
+            $kelas,
+            'Anak Aktif'
+        );
+
+        $balitaTidakAktif = $this->buatBalita(
+            $ibu,
+            $kelas,
+            'Anak Tidak Aktif'
+        );
+
+        $balitaTidakAktif->update([
+            'aktif' => false,
+        ]);
+
+        $response = $this->actingAs($this->admin())
+            ->get(route('admin.tumbuh-kembang.index'));
+
+        $response->assertOk()
+            ->assertSee('Anak Aktif')
+            ->assertDontSee('Anak Tidak Aktif');
+    }
     public function test_kader_dan_ibu_tidak_dapat_membuka_monitoring_admin(): void
     {
         $posyandu = $this->buatPosyandu('Posyandu Melati');

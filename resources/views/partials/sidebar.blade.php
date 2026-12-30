@@ -34,7 +34,6 @@
             ['Beranda', 'ibu.dashboard', null],
             ['Nilai Tes', 'ibu.nilai', null],
             ['Materi', 'ibu.materi.index', null],
-            ['Kesehatan Anak', 'ibu.kesehatan', null],
             ['Jadwal Kelas', 'ibu.jadwal', null],
             ['Pengumuman', 'ibu.pengumuman.index', null],
             ['Profil Saya', 'profil.edit', null],

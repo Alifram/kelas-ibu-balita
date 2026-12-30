@@ -85,18 +85,18 @@ class MateriAksesController extends Controller
                 && Materi::untuk($request->user())
                     ->whereKey($materi->id)
                     ->exists()
-                && Storage::disk('local')->exists($materi->file_path),
+                && Storage::disk('materials')->exists($materi->file_path),
             404
         );
 
         if ($request->boolean('tampil')) {
-            return Storage::disk('local')->response(
+            return Storage::disk('materials')->response(
                 $materi->file_path,
                 $materi->file_nama
             );
         }
 
-        return Storage::disk('local')->download(
+        return Storage::disk('materials')->download(
             $materi->file_path,
             $materi->file_nama
         );

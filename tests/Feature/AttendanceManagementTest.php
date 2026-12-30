@@ -395,4 +395,84 @@ class AttendanceManagementTest extends TestCase
             ->assertSee('Belum dicatat')
             ->assertDontSee('Simpan Kehadiran');
     }
+
+    public function test_kader_hanya_melihat_daftar_sesi_miliknya(): void
+    {
+        $posyandu = $this->buatPosyandu('Posyandu Melati');
+        $kader = $this->buatKader($posyandu);
+
+        $kelasSendiri = $this->buatKelas($posyandu, $kader);
+        $sesiSendiri = $this->buatSesi($kelasSendiri);
+
+        $posyanduLain = $this->buatPosyandu('Posyandu Mawar');
+        $kaderLain = $this->buatKader($posyanduLain);
+        $kelasLain = $this->buatKelas($posyanduLain, $kaderLain);
+        $kelasLain->update(['nama' => 'Kelas Rahasia']);
+        $this->buatSesi($kelasLain);
+
+        $response = $this->actingAs($kader)
+            ->get(route('kader.kehadiran.index'));
+
+        $response->assertOk()
+            ->assertSee('Kelas Balita Melati')
+            ->assertDontSee('Kelas Rahasia');
+    }
+
+    public function test_daftar_kehadiran_hanya_menampilkan_sesi_berlangsung_dan_selesai(): void
+    {
+        $posyandu = $this->buatPosyandu();
+        $kader = $this->buatKader($posyandu);
+        $kelas = $this->buatKelas($posyandu, $kader);
+
+        $this->buatSesi($kelas, 'berlangsung');
+        $this->buatSesi($kelas, 'selesai');
+        $this->buatSesi($kelas, 'terjadwal');
+        $this->buatSesi($kelas, 'dibatalkan');
+
+        $response = $this->actingAs($kader)
+            ->get(route('kader.kehadiran.index'));
+
+        $response->assertOk()
+            ->assertSee('Daftar sesi kelas')
+            ->assertSee('Catat Kehadiran')
+            ->assertDontSee('Belum ada sesi berlangsung atau selesai.');
+    }
+
+    public function test_kader_tanpa_hak_akses_kehadiran_ditolak(): void
+    {
+        $posyandu = $this->buatPosyandu();
+        $kader = $this->buatKader($posyandu);
+
+        $kader->forceFill([
+            'hak_akses' => ['nilai'],
+        ])->save();
+
+        $response = $this->actingAs($kader)
+            ->get(route('kader.kehadiran.index'));
+
+        $response->assertForbidden();
+    }
+
+    public function test_kader_tanpa_hak_akses_kehadiran_tidak_dapat_menyimpan_kehadiran(): void
+    {
+        $posyandu = $this->buatPosyandu();
+        $kader = $this->buatKader($posyandu);
+        $kelas = $this->buatKelas($posyandu, $kader);
+        $sesi = $this->buatSesi($kelas);
+        $balita = $this->buatBalita($posyandu, $kelas);
+
+        $kader->forceFill([
+            'hak_akses' => ['nilai'],
+        ])->save();
+
+        $response = $this->actingAs($kader)
+            ->post(
+                route('kader.sesi.kehadiran.store', $sesi),
+                $this->dataKehadiran([$balita->id])
+            );
+
+        $response->assertForbidden();
+
+        $this->assertDatabaseCount('kehadiran', 0);
+    }
 }

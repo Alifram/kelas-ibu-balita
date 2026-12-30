@@ -57,7 +57,7 @@
                         @endif
                     </div>
                     @if (Route::has('ibu.kesehatan'))
-                        <a href="{{ route('ibu.kesehatan', ['balita_id' => $a->id]) }}">Kesehatan anak</a>
+                        <a href="{{ route('ibu.kesehatan', ['balita' => $a->id]) }}">Kesehatan anak</a>
                     @endif
                 </div>
             @empty
@@ -84,14 +84,13 @@
                         <span>&rsaquo;</span>
                     </a>
                 @else
-    <div class="list-item">
-        <div>
-            <strong>{{ $p->judul }}</strong>
-            <p class="muted">{{ $p->created_at->translatedFormat('d M Y') }}</p>
-        </div>
-    </div>
-@endif
-                </a>
+                    <div class="list-item">
+                        <div>
+                            <strong>{{ $p->judul }}</strong>
+                            <p class="muted">{{ $p->created_at->translatedFormat('d M Y') }}</p>
+                        </div>
+                    </div>
+                @endif
             @empty
                 <p class="muted">Belum ada pengumuman.</p>
             @endforelse
