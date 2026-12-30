@@ -1,0 +1,49 @@
+﻿name: Setup Neon Database
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/vercel-deployment-prep
+    paths:
+      - .github/workflows/neon-setup.yml
+
+permissions:
+  contents: read
+
+jobs:
+  migrate-and-seed:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, zip, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run database migrations
+        env:
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: php artisan migrate --force
+
+      - name: Create initial admin account
+        env:
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.NEON_DATABASE_URL }}
+          ADMIN_NAME: ${{ secrets.ADMIN_NAME }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: php artisan db:seed --class=AdminSeeder --force
